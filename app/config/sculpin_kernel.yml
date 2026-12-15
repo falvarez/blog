@@ -23,6 +23,11 @@ services:
         class: Falvarez\Blog\SpanishDateExtension
         tags:
             - { name: twig.extension }
+    twig.extension.asset:
+        class: Falvarez\Blog\AssetExtension
+        arguments: ['%sculpin.project_dir%']
+        tags:
+            - { name: twig.extension }
 parameters:
     locale: "es_ES"
     timezone: "Europe/Madrid"

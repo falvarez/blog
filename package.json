@@ -1,0 +1,13 @@
+{
+  "name": "falvarez-blog-assets",
+  "private": true,
+  "description": "Minificación y hash de CSS/JS del blog (se ejecuta solo dentro de Docker)",
+  "type": "module",
+  "scripts": {
+    "build": "node bin/build-assets.mjs",
+    "watch": "node bin/build-assets.mjs --watch"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0"
+  }
+}

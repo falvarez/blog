@@ -1,4 +1,18 @@
 services:
+  assets:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - .:/app:cached
+    command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && node bin/build-assets.mjs --watch
+    healthcheck:
+      test: ["CMD", "test", "-f", "/app/assets-manifest.json"]
+      interval: 2s
+      retries: 60
+
   sculpin:
     build: .
     volumes:
@@ -8,6 +22,9 @@ services:
       - sh
       - -c
       - composer install --no-interaction --no-ansi --no-progress && php -d intl.default_locale=es_ES vendor/bin/sculpin generate --watch --env=prod --url=http://localhost:3000
+    depends_on:
+      assets:
+        condition: service_healthy
 
   web:
     build:

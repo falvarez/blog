@@ -5,6 +5,7 @@ const path = require('path');
 const PORT = 3000;
 const ROOT = '/output_prod';
 const WATCH_INTERVAL = 2000;
+const WATCHED_EXTENSIONS = ['.html', '.css', '.js'];
 
 const clients = [];
 
@@ -25,15 +26,15 @@ const MIME = {
   '.woff2': 'font/woff2',
 };
 
-function scanHtmlFiles(dir) {
+function scanFiles(dir) {
   let files = {};
   try {
     const entries = fs.readdirSync(dir, { withFileTypes: true });
     for (const entry of entries) {
       const fullPath = path.join(dir, entry.name);
       if (entry.isDirectory()) {
-        Object.assign(files, scanHtmlFiles(fullPath));
-      } else if (entry.name.endsWith('.html')) {
+        Object.assign(files, scanFiles(fullPath));
+      } else if (WATCHED_EXTENSIONS.includes(path.extname(entry.name))) {
         try {
           const stat = fs.statSync(fullPath);
           files[fullPath] = stat.mtimeMs;
@@ -48,7 +49,7 @@ let prevFiles = {};
 let pollCount = 0;
 
 function pollChanges() {
-  const current = scanHtmlFiles(ROOT);
+  const current = scanFiles(ROOT);
   pollCount++;
   if (pollCount === 1) {
     prevFiles = current;
@@ -125,8 +126,8 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
   setTimeout(() => {
-    prevFiles = scanHtmlFiles(ROOT);
-    console.log(`Watching ${Object.keys(prevFiles).length} HTML files`);
+    prevFiles = scanFiles(ROOT);
+    console.log(`Watching ${Object.keys(prevFiles).length} files`);
     setInterval(pollChanges, WATCH_INTERVAL);
   }, 6000);
 });
